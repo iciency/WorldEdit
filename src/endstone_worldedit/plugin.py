@@ -13,7 +13,7 @@ from .commands import preloaded_commands, preloaded_handlers
 
 
 class WorldEditPlugin(Plugin):
-    api_version = "0.10"
+    api_version = "0.11"
     commands = preloaded_commands
 
     def __init__(self):
@@ -35,6 +35,8 @@ class WorldEditPlugin(Plugin):
         schematic_path = self.plugin_config.get("schematic-path", "plugins/WorldEdit/schematics")
         if not os.path.exists(schematic_path):
             os.makedirs(schematic_path)
+            
+        # TODO: Implement mcstructures load
 
     def load_config(self):
         config_path = "plugins/WorldEdit/config.json"
@@ -105,6 +107,7 @@ class WorldEditPlugin(Plugin):
             "particle-type": "minecraft:endrod",
             "particle-density-step": 5,
             "schematic-path": "plugins/WorldEdit/schematics",
+            "mcstructures-path": "plugins/WorldEdit/mcstructures",
             "block_translation_map": default_block_translation_map
         }
         
@@ -214,12 +217,12 @@ class WorldEditPlugin(Plugin):
             handler = self.handlers[command.name]
             return handler(self, sender, args)
         return False
-
+    
     @event_handler(priority=EventPriority.HIGH)
     def on_block_break(self, event: BlockBreakEvent):
         player = event.player
         item = player.inventory.item_in_main_hand
-        if item is not None and item.type == "minecraft:wooden_axe":
+        if item and item.nbt and "worldedit" in item.nbt and item.nbt["worldedit"].value == "wand":
             event.cancel()
             player_uuid = player.unique_id
             if player_uuid not in self.selections:
@@ -240,7 +243,7 @@ class WorldEditPlugin(Plugin):
 
         if event.action.name == "RIGHT_CLICK_BLOCK":
             item = player.inventory.item_in_main_hand
-            if item is not None and item.type == "minecraft:wooden_axe":
+            if item and item.nbt and "worldedit" in item.nbt and item.nbt["worldedit"].value == "wand":
                 self.interaction_cooldown[player_uuid] = current_time
                 if player_uuid not in self.selections:
                     self.selections[player_uuid] = {}
