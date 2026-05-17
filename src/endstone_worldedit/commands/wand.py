@@ -14,14 +14,13 @@ command = {
 @command_executor("wand")
 def handler(plugin, sender, args):
     wand_item = ItemStack("minecraft:wooden_axe")
-    # Fixed wand item, using NBT to enfoce the item to be a wand tool and prevent using normal wooden axe as a wand tool
+    # Fixed wand item, using NBT to enforce the item to be a wand tool and prevent using normal wooden axe as a wand tool
+    nbt = CompoundTag({"worldedit": StringTag("wand")})
+    wand_item.nbt = nbt
     meta = wand_item.item_meta
     meta.display_name = "§bWand Tool"
     meta.lore = ["§7Left-click to set pos1", "§7Right-click to set pos2"]
     wand_item.set_item_meta(meta)
-    nbt = CompoundTag({"worldedit": StringTag("wand")})
-    wand_item.nbt = nbt
-    plugin.logger.error(str(wand_item.nbt))
     sender.inventory.add_item(wand_item)
     sender.send_message("You have been given a wand tool.")
     return True
