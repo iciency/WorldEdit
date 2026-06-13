@@ -185,7 +185,7 @@ def handler(plugin, sender, args):
 
         # Function to execute a pass
         def execute_pass(blocks_pass):
-            if len(blocks_pass) > plugin.plugin_config["async-threshold"]:
+            if len(blocks_pass) > plugin.plugin_config.get("async-threshold", 5000):
                 plugin.tasks[player_uuid] = {"dimension": dimension, "blocks": blocks_pass}
                 sender.send_message(f"Starting async operation for {len(blocks_pass)} blocks...")
             else:
@@ -193,9 +193,8 @@ def handler(plugin, sender, args):
                     try:
                         block = dimension.get_block_at(x, y, z)
                         block.set_type(block_type)
-                        # if data_value is not None:
-                        #     # block.data = data_value # Endstone API is read-only
-                        #     pass
+                        if data_value is not None:
+                            block.set_data(data_value)
                     except RuntimeError as e:
                         plugin.logger.error(f"Skipping block '{block_type}' for player {sender.name}: {e}")
                         sender.send_message(f"§cSkipped block: {block_type} ({e})§r")

@@ -1,5 +1,6 @@
 from endstone.inventory import ItemStack
 from endstone_worldedit.utils import command_executor
+from endstone.nbt import StringTag, CompoundTag
 
 command = {
     "wand": {
@@ -12,6 +13,14 @@ command = {
 
 @command_executor("wand")
 def handler(plugin, sender, args):
-    sender.inventory.add_item(ItemStack("minecraft:wooden_axe"))
-    sender.send_message("You have been given the wand tool.")
+    wand_item = ItemStack("minecraft:wooden_axe")
+    # Fixed wand item, using NBT to enforce the item to be a wand tool and prevent using normal wooden axe as a wand tool
+    nbt = CompoundTag({"worldedit": StringTag("wand")})
+    wand_item.nbt = nbt
+    meta = wand_item.item_meta
+    meta.display_name = "§bWand Tool"
+    meta.lore = ["§7Left-click to set pos1", "§7Right-click to set pos2"]
+    wand_item.set_item_meta(meta)
+    sender.inventory.add_item(wand_item)
+    sender.send_message("You have been given a wand tool.")
     return True

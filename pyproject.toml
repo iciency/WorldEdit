@@ -11,7 +11,8 @@ authors = [
 ]
 dependencies = [
     "endstone",
-    "nbtlib"
+    "nbtlib",
+    "ruamel.yaml"
 ]
 
 [project.entry-points."endstone"]
