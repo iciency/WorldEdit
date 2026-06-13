@@ -7,9 +7,9 @@ command = {
     "brush": {
         "description": "Binds a brush to the current item player is holding.",
         "usages": [
-            "/brush sphere <radius: int> <block: block> [-h]",
-            "/brush cylinder <radius: int> <height: int> <block: block> [-h]",
-            "/brush cube <radius: int> <block: block> [-h]",
+            "/brush sphere <radius: int> <block: block> [-h: bool]",
+            "/brush cylinder <radius: int> <height: int> <block: block> [-h: bool]",
+            "/brush cube <radius: int> <block: block> [-h: bool]",
             "/brush none"
         ],
         "permissions": ["worldedit.command.brush"]
@@ -39,8 +39,10 @@ def handler(plugin, sender, args):
     hollow = False
     filtered_args = []
     for arg in args[1:]:
-        if arg == "-h":
+        if arg.lower() == "true":
             hollow = True
+        elif arg.lower() == "false":
+            continue
         else:
             filtered_args.append(arg)
 
@@ -97,6 +99,9 @@ def _bind_brush_to_item(sender, brush_type, radius, block_type, hollow, height=N
     if not item or item.type == "minecraft:air":
         sender.send_message("You must be holding an item.")
         return False
+    
+    if not block_type.startswith("minecraft:"):
+        block_type = f"minecraft:{block_type}"
     
     brush_compound = CompoundTag({
         "type": StringTag(brush_type),
@@ -165,7 +170,6 @@ def execute_brush(plugin, player, block, brush_data):
                             continue
                     elif distance > radius:
                         continue
-                    
                     if mask:
                         try:
                             existing = dimension.get_block_at(x, y, z)
@@ -173,8 +177,10 @@ def execute_brush(plugin, player, block, brush_data):
                                 continue
                         except RuntimeError:
                             continue
-                    
-                    blocks_to_change.append((x, y, z, f"minecraft:{block_type}", None))
+                    if block_type.startswith("minecraft:"):
+                        blocks_to_change.append((x, y, z, block_type, None))
+                    else:
+                        blocks_to_change.append((x, y, z, f"minecraft:{block_type}", None))
 
     elif brush_type == "cylinder":
         for y in range(cy, cy + height):
@@ -194,8 +200,11 @@ def execute_brush(plugin, player, block, brush_data):
                                 continue
                         except RuntimeError:
                             continue
-                    
-                    blocks_to_change.append((x, y, z, f"minecraft:{block_type}", None))
+
+                    if block_type.startswith("minecraft:"):
+                        blocks_to_change.append((x, y, z, block_type, None))
+                    else:
+                        blocks_to_change.append((x, y, z, f"minecraft:{block_type}", None))
 
     elif brush_type == "cube":
         for x in range(cx - radius, cx + radius + 1):
@@ -215,8 +224,11 @@ def execute_brush(plugin, player, block, brush_data):
                                 continue
                         except RuntimeError:
                             continue
-                    
-                    blocks_to_change.append((x, y, z, f"minecraft:{block_type}", None))
+
+                    if block_type.startswith("minecraft:"):
+                        blocks_to_change.append((x, y, z, block_type, None))
+                    else:
+                        blocks_to_change.append((x, y, z, f"minecraft:{block_type}", None))
 
     if not blocks_to_change:
         player.send_message("No blocks to change.")
