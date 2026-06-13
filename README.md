@@ -9,8 +9,8 @@ A powerful and intuitive WorldEdit-like plugin for the Endstone Minecraft server
 -   **Advanced Clipboard**: Copy (`/copy`), cut (`/cut`), and paste (`/paste`) complex structures relative to your position.
 -   **Reliable History**: Easily undo (`/undo`) and redo (`/redo`) your actions to correct mistakes without hassle.
 -   **Procedural Generation**: Create perfect solid (`/sphere`, `/cyl`) and hollow (`/hsphere`, `/hcyl`) shapes like spheres and cylinders.
--   **Cross-Edition Schematics**: Save and load structures to and from `.schem` files. The plugin is designed to handle compatibility between Java Edition and Bedrock Edition formats.
--   **Flexible Configuration**: Customize plugin behavior and, most importantly, add custom block name translations via `config.json` to resolve schematic compatibility issues on the fly.
+-   **Cross-Edition Schematics & Structures**: Save and load structures to and from `.schem` and `.mcstructure` files.
+-   **Flexible Configuration**: Customize plugin behavior and add custom block name translations via `config.yml` to resolve compatibility issues.
 -   **Granular Permissions**: Fine-grained permission nodes for every command (e.g., `worldedit.command.set`) for precise server management.
 
 ## Installation
@@ -34,30 +34,28 @@ A powerful and intuitive WorldEdit-like plugin for the Endstone Minecraft server
 
 ## Configuration
 
-Upon first launch, the plugin will create a `config.json` file in `plugins/WorldEdit/`. This file allows you to customize the plugin's behavior.
+Upon first launch, the plugin will create a `config.yml` file in `plugins/WorldEdit/`. This file allows you to customize the plugin's behavior.
 
-**Note:** When updating the plugin to a new version, it is recommended to delete your existing `config.json` file. This allows the plugin to generate a new one with the latest default settings and translation rules.
+**Note:** When updating the plugin to a new version, it is recommended to delete your existing `config.yml` file to let the plugin generate a new one with the latest default settings.
 
-```json
-{
-    "async-threshold": 5000,
-    "particle-type": "minecraft:endrod",
-    "particle-density-step": 5,
-    "schematic-path": "plugins/WorldEdit/schematics",
-    "block_translation_map": {
-        "cobblestone_stairs": "stone_stairs",
-        "rooted_dirt": "dirt",
-        "sugar_cane": "reeds",
-        "slime_block": "slime",
-        "oak_sign": "standing_sign",
-        "oak_wall_sign": "wall_sign"
-    }
-}
+```yaml
+async-threshold: 5000
+particle-type: minecraft:endrod
+particle-density-step: 5
+schematic-path: plugins/WorldEdit/schematics
+mcstructures-path: plugins/WorldEdit/mcstructures
+block_translation_map:
+  cobblestone_stairs: stone_stairs
+  rooted_dirt: dirt
+  sugar_cane: reeds
+  slime_block: slime
+  oak_sign: standing_sign
+  oak_wall_sign: wall_sign
 ```
 
 -   **`async-threshold`**: The number of blocks at which an operation will be processed in smaller chunks to prevent server lag.
 -   **`particle-type`**: The particle used to visualize the selection box.
--   **`block_translation_map`**: A powerful feature for resolving compatibility issues when loading Java Edition schematics. If a schematic fails to load because a block name isn't found (e.g., Java's `minecraft:slime_block`), you can add an entry here to translate it to the correct Bedrock name (e.g., `"slime_block": "slime"`). You can add, remove, or modify these rules at any time to handle new or custom block types.
+-   **`block_translation_map`**: A powerful feature for resolving compatibility issues when loading Java Edition schematics. If a schematic fails to load because a block name isn't found, add an entry to translate it to the correct Bedrock name.
 
 ## Usage Guide
 
@@ -98,11 +96,13 @@ Create perfect geometric shapes.
 -   **/cyl `<block>` `<radius>` `[height]`**: Creates a solid cylinder.
 -   **/hcyl `<block>` `<radius>` `[height]`**: Creates a hollow cylinder.
 
-### 6. Schematics
+### 6. Schematics & Structures
 Save and load your creations.
 -   **/schem save `<name>`**: Saves the selection to `<name>.schem`.
 -   **/schem load `<name>`**: Loads a schematic file at your location.
 -   **/schem list**: Lists all available schematics.
+-   **/mcs load `<name>`**: Loads a Bedrock `.mcstructure` file at your location.
+-   **/mcs list**: Lists all available mcstructures.
 
 ## Contributing
 
